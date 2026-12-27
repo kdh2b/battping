@@ -64,6 +64,10 @@ JDK 17과 Android SDK 35가 필요합니다.
 
 문제나 제안은 Issues에 적어 주세요.
 
+## 참고한 프로젝트
+
+`/api/ping` 응답 형식은 Booung님의 [AEB(Android EdgeBridge)](https://aeb.dothesmartthings.com)와 호환되게 만들었습니다. AEB의 바탕은 Todd Austin님의 [EdgeBridge](https://github.com/toddaustin07/edgebridge)입니다. 이 앱은 두 프로젝트와 관계없이 따로 만든 것입니다.
+
 ## 라이선스
 
 [MIT](LICENSE). 저작권 표시와 라이선스 문구만 남기면 자유롭게 쓰고, 고치고, 다시 배포할 수 있습니다. 보증은 없습니다.

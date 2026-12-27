@@ -1,0 +1,52 @@
+# 배터리 핑 + 홈어시스턴트 예시 (기기 1대)
+# 바꿀 곳: ① 192.168.0.50 → 앱 화면에 나온 IP  ② switch.tablet_plug → 내 스마트 콘센트  ③ 40 / 80 → 원하는 기준
+# 기기가 여러 대면 이 파일을 복사해 tablet 을 다른 이름으로 모두 바꾸세요.
+
+rest:
+  - resource: http://192.168.0.50:8089/api/ping
+    method: GET
+    scan_interval: 300        # 5분마다
+    timeout: 8
+    sensor:
+      - name: "Tablet battery"
+        unique_id: battping_tablet_battery
+        value_template: "{{ value_json.battery }}"
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+    binary_sensor:
+      - name: "Tablet plugged in"     # 충전기에 전원이 들어와 있는지
+        unique_id: battping_tablet_plugged
+        value_template: "{{ value_json.charging }}"
+        device_class: plug
+
+automation:
+  - id: battping_tablet_charge
+    alias: "태블릿 충전 40~80%"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.tablet_battery
+      - trigger: time_pattern         # 콘센트를 손으로 꺼도 10분 안에 다시 확인
+        minutes: "/10"
+      - trigger: state                # 30분 동안 응답이 없으면 방전을 막으려고 켠다
+        entity_id: sensor.tablet_battery
+        to: ["unavailable", "unknown"]
+        for: "00:30:00"
+        id: lost
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: lost
+            sequence:
+              - action: switch.turn_on
+                target: { entity_id: switch.tablet_plug }
+          - conditions: "{{ states('sensor.tablet_battery') | is_number and states('sensor.tablet_battery') | float <= 40 }}"
+            sequence:
+              - action: switch.turn_on
+                target: { entity_id: switch.tablet_plug }
+          - conditions: "{{ states('sensor.tablet_battery') | is_number and states('sensor.tablet_battery') | float >= 80 }}"
+            sequence:
+              - action: switch.turn_off
+                target: { entity_id: switch.tablet_plug }
